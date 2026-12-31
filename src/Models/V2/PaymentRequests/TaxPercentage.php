@@ -8,5 +8,6 @@ enum TaxPercentage: int
     case MINUS_ONE = -1;
     case ZERO = 0;
     case FIVE = 5;
+    case EIGHT = 8;
     case TEN = 10;
 }
