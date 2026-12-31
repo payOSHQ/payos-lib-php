@@ -270,16 +270,24 @@ class HTTPClientTest extends TestCase
     }
 
     /**
-     * Loads a fake Symfony 5.4 adapter (no withOptions()) unless symfony/http-client is installed.
+     * Creates a Symfony client without withOptions(), as in Symfony 5.4. Uses a fake one unless symfony/http-client
+     * is installed.
      */
-    private function requireSymfonyClientWithoutWithOptions(): void
+    private function symfonyClientWithoutWithOptions(): ClientInterface
     {
-        if (!class_exists('Symfony\Component\HttpClient\Psr18Client')) {
+        // The class is optional, so its name is only known at runtime.
+        $class = (new \ReflectionClassConstant(HTTPClient::class, 'SYMFONY_PSR18_CLIENT'))->getValue();
+        $this->assertIsString($class);
+        if (!class_exists($class)) {
             require_once __DIR__ . '/fixtures/FakeSymfonyHttpClient.php';
         }
-        if (method_exists('Symfony\Component\HttpClient\Psr18Client', 'withOptions')) {
+        if (method_exists($class, 'withOptions')) {
             $this->markTestSkipped('installed Symfony Psr18Client supports withOptions()');
         }
+        $client = new $class(null, new HttpFactory(), new HttpFactory());
+        $this->assertInstanceOf(ClientInterface::class, $client);
+
+        return $client;
     }
 
     private static function withoutAutomaticRedirects(ClientInterface $client, bool $discovered): ClientInterface
@@ -291,16 +299,14 @@ class HTTPClientTest extends TestCase
 
     public function testSuppliedSymfonyClientWithoutWithOptionsIsKept(): void
     {
-        $this->requireSymfonyClientWithoutWithOptions();
-        $supplied = new \Symfony\Component\HttpClient\Psr18Client(null, new HttpFactory(), new HttpFactory());
+        $supplied = $this->symfonyClientWithoutWithOptions();
 
         $this->assertSame($supplied, self::withoutAutomaticRedirects($supplied, false));
     }
 
     public function testDiscoveredSymfonyClientWithoutWithOptionsIsRebuiltWithoutRedirects(): void
     {
-        $this->requireSymfonyClientWithoutWithOptions();
-        $discovered = new \Symfony\Component\HttpClient\Psr18Client(null, new HttpFactory(), new HttpFactory());
+        $discovered = $this->symfonyClientWithoutWithOptions();
         // Pin the PSR-17 factories the rebuilt adapter receives, independent of the installed discovery candidates.
         $cache = new \ReflectionProperty(Discover::class, 'discovered');
         $previous = $cache->getValue();
@@ -316,10 +322,11 @@ class HTTPClientTest extends TestCase
             $cache->setValue(null, $previous);
         }
 
-        $this->assertInstanceOf(\Symfony\Component\HttpClient\Psr18Client::class, $client);
+        $this->assertInstanceOf($discovered::class, $client);
         $this->assertNotSame($discovered, $client);
-        if (property_exists(\Symfony\Component\HttpClient\HttpClient::class, 'lastOptions')) {
-            $this->assertSame(['max_redirects' => 0], \Symfony\Component\HttpClient\HttpClient::$lastOptions);
+        $factory = (new \ReflectionClass($discovered))->getNamespaceName() . '\HttpClient';
+        if (class_exists($factory) && property_exists($factory, 'lastOptions')) {
+            $this->assertSame(['max_redirects' => 0], (new \ReflectionProperty($factory, 'lastOptions'))->getValue());
         }
     }
 }

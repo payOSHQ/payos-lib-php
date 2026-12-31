@@ -299,7 +299,6 @@ class ObjectSerializer
             );
         }
 
-        /* @phpstan-ignore-next-line deadCode.unreachable */
         throw new InvalidArgumentException("{$enumClassName} is not a valid enum");
     }
 

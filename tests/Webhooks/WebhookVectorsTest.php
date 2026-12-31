@@ -10,6 +10,7 @@ use PayOS\Core\HTTPClient;
 use PayOS\Core\ObjectSerializer;
 use PayOS\Exceptions\WebhookException;
 use PayOS\Models\Webhooks\Webhook;
+use PayOS\Models\Webhooks\WebhookData;
 use PayOS\PayOS;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -70,6 +71,7 @@ class WebhookVectorsTest extends TestCase
 
         $result = self::payos()->webhooks->verify($body, ['asArray' => true]);
 
+        $this->assertIsArray($result);
         $this->assertSame($body['data']['orderCode'], $result['orderCode']);
     }
 
@@ -85,6 +87,7 @@ class WebhookVectorsTest extends TestCase
         $model = ObjectSerializer::fromArray($body, Webhook::class);
         $result = self::payos()->webhooks->verify($model);
 
+        $this->assertInstanceOf(WebhookData::class, $result);
         $this->assertSame($body['data']['orderCode'], $result->orderCode);
     }
 }

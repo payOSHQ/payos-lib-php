@@ -22,11 +22,12 @@ class PathSegmentTest extends TestCase
 
     private function payos(): PayOS
     {
-        $this->history = new \ArrayObject();
+        $history = new \ArrayObject();
+        $this->history = $history;
         $stack = HandlerStack::create(new MockHandler([
             new Response(200, ['Content-Type' => 'application/json'], '{"code":"00","desc":"success","data":{"id":"x"}}'),
         ]));
-        $stack->push(Middleware::history($this->history));
+        $stack->push(Middleware::history($history));
         $httpClient = new HTTPClient(new Client(['handler' => $stack]), new HttpFactory(), new HttpFactory());
 
         return new PayOS(
