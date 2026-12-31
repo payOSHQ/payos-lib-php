@@ -28,7 +28,7 @@ use Psr\Http\Client\RequestExceptionInterface;
 use Psr\Log\LoggerInterface;
 
 const PAYOS_BASE_URL = 'https://api-merchant.payos.vn';
-const VERSION = "2.0.1";
+const VERSION = "2.1.0";
 
 /**
  * payOS API Client
