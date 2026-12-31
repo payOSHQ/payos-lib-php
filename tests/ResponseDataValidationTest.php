@@ -10,6 +10,7 @@ use GuzzleHttp\Psr7\Response;
 use PayOS\Core\HTTPClient;
 use PayOS\Crypto\CryptoProvider;
 use PayOS\Exceptions\InvalidSignatureException;
+use PayOS\Models\V2\PaymentRequests\Invoices\InvoicesInfo;
 use PayOS\PayOS;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -94,7 +95,7 @@ class ResponseDataValidationTest extends TestCase
 
         $result = self::payos(self::signedBody($data))->paymentRequests->invoices->get('pl1');
 
-        $this->assertNotNull($result);
+        $this->assertInstanceOf(InvoicesInfo::class, $result);
     }
 
     public function testAmpersandKeySequenceIsRejectedEvenWhenSigned(): void
